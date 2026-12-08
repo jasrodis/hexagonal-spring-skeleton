@@ -9,7 +9,7 @@
   "homepage": "https://github.com/jasrodis/hexagonal-spring-skeleton#readme",
   "devDependencies": {
     "@commitlint/cli": "^16.0.2",
-    "@commitlint/config-conventional": "^16.0.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "husky": "^7.0.4",
     "likec4": "^1.61.1"
   },
