@@ -1,0 +1,6 @@
+build
+.gradle
+.git
+node_modules
+docs
+*.md

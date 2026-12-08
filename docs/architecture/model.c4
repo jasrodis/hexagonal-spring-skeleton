@@ -1,0 +1,117 @@
+specification {
+  element person
+  element system
+  element container
+  element component
+  element layer
+  tag port
+  tag adapter
+}
+
+model {
+  user = person 'API Consumer' {
+    description 'A client application or a person calling the REST API with a JWT bearer token'
+  }
+
+  idp = system 'Identity Provider' {
+    description 'Issues the JWT bearer tokens (OIDC)'
+  }
+
+  skeleton = system 'Hexagonal Spring Skeleton' {
+    description 'Customer management service built as a hexagon'
+
+    database = container 'Database' {
+      description 'PostgreSQL, schema managed by Liquibase'
+      technology 'PostgreSQL'
+      style {
+        shape storage
+      }
+    }
+
+    service = container 'Customer Service' {
+      description 'Spring Boot application'
+      technology 'Java 21, Spring Boot'
+
+      api = layer 'api' {
+        description 'Driving adapters: REST controller, request/response objects, API mapper, error mapping'
+        controller = component 'CustomerController' {
+          #adapter
+          description 'Exposes /customers'
+        }
+        apiMapper = component 'CustomerApiMapper' {
+          description 'API representation <-> domain'
+        }
+      }
+
+      application = layer 'application' {
+        description 'Use cases. Works with domain types only'
+        useCases = component 'CustomerUseCases' {
+          #port
+          description 'Input port'
+        }
+        customerService = component 'CustomerService' {
+          description 'Implements the use cases. Plain Java, no framework'
+        }
+      }
+
+      domain = layer 'domain' {
+        description 'Entities, value objects, exceptions, and ports'
+        customer = component 'Customer' {
+          description 'Entity, id, and state'
+        }
+        uniqueness = component 'CustomerNameUniqueness' {
+          description 'Domain service: customer names are unique'
+        }
+        repositoryPort = component 'CustomerRepository' {
+          #port
+          description 'Output port'
+        }
+      }
+
+      infrastructure = layer 'infrastructure' {
+        description 'Driven adapters and Spring configuration'
+        repositoryAdapter = component 'CustomerRepositoryJpaAdapter' {
+          #adapter
+          description 'Implements the repository port with Spring Data JPA'
+        }
+        guard = component 'GuardedCustomerUseCases' {
+          description 'Decorator: adds transactions and role checks'
+        }
+        persistenceMapper = component 'CustomerPersistenceMapper' {
+          description 'JPA entity <-> domain'
+        }
+      }
+    }
+  }
+
+  user -> skeleton.service.api.controller 'calls with JWT over HTTPS'
+  user -> idp 'obtains a token from'
+  skeleton.service -> idp 'validates tokens issued by'
+  skeleton.service.api.controller -> skeleton.service.api.apiMapper 'converts with'
+  skeleton.service.api.controller -> skeleton.service.application.useCases 'invokes'
+  skeleton.service.infrastructure.guard -> skeleton.service.application.useCases 'implements and decorates'
+  skeleton.service.infrastructure.guard -> skeleton.service.application.customerService 'delegates to'
+  skeleton.service.application.customerService -> skeleton.service.domain.uniqueness 'checks names with'
+  skeleton.service.application.customerService -> skeleton.service.domain.customer 'manipulates'
+  skeleton.service.application.customerService -> skeleton.service.domain.repositoryPort 'stores customers through'
+  skeleton.service.infrastructure.repositoryAdapter -> skeleton.service.domain.repositoryPort 'implements'
+  skeleton.service.infrastructure.repositoryAdapter -> skeleton.service.infrastructure.persistenceMapper 'converts with'
+  skeleton.service.infrastructure.repositoryAdapter -> skeleton.database 'reads and writes'
+}
+
+views {
+  view index {
+    title 'System context'
+    include user, idp, skeleton
+  }
+
+  view containers of skeleton {
+    title 'Containers'
+    include *
+  }
+
+  view hexagon of skeleton.service {
+    title 'The hexagon: dependencies point inward'
+    include skeleton.service.api.*, skeleton.service.application.*, skeleton.service.domain.*, skeleton.service.infrastructure.*, skeleton.database, user
+  }
+}

@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2.1
+      author: jasrodis
+      comment: Backs the domain rule "customer names are unique" when two requests race
+      changes:
+        - addUniqueConstraint:
+            tableName: customer
+            columnNames: firstname, lastname
+            constraintName: uq_customer_name

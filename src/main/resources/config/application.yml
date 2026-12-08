@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: hexagonal-spring-skeleton
+  banner:
+    location: classpath:/config/banner.txt
+  jackson:
+    default-property-inclusion: non_null
+  threads:
+    virtual:
+      enabled: true
+  # Production: set the issuer of your identity provider, for example
+  # spring.security.oauth2.resourceserver.jwt.issuer-uri: https://idp.example.com/realms/main
+
+openapi:
+  spec:
+    url: api/openapi.yaml
+
+
+# all actuators (JMX, HTTP) are ENABLED by default
+## management.endpoints.enabled-by-default: true
+## management.endpoints.info.enabled: true
+## management.endpoints.health.enabled: true
+
+# all JMX actuators are EXPOSED by default
+## management.endpoints.jmx.exposure.exclude:
+## management.endpoints.jmx.exposure.include: "*"
+## JMX actuators must be secured in production
+
+# For security reasons, only info and health HTTP actuators are EXPOSED by default
+## health and info disabled unless listed
+
+management:
+  # Telemetry export is opt-in: set OTEL_EXPORT_ENABLED=true and point OTEL_EXPORTER_OTLP_ENDPOINT to a collector.
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+    export:
+      otlp:
+        enabled: ${OTEL_EXPORT_ENABLED:false}
+  otlp:
+    metrics:
+      export:
+        enabled: ${OTEL_EXPORT_ENABLED:false}
+  info:
+    java:
+      enabled: true
+    env:
+      enabled: true
+    build:
+      enabled: true
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /admin
+
+

@@ -1,0 +1,24 @@
+[versions]
+spring-boot = "4.2.0"
+spring-dependency-management = "1.1.7"
+spring-cloud-contract = "5.0.3"
+pact = "4.7.7"
+swagger-ui = "5.36.0"
+openapi-validator = "3.0.0"
+archunit = "1.5.1"
+spotless = "8.12.0"
+sonarqube = "7.6.0.18749"
+
+[libraries]
+openapi-validator-webmvc = { module = "com.atlassian.oai:openapi-request-validator-spring-webmvc", version.ref = "openapi-validator" }
+swagger-ui = { module = "org.webjars:swagger-ui", version.ref = "swagger-ui" }
+pact-consumer = { module = "au.com.dius.pact.consumer:junit5", version.ref = "pact" }
+pact-provider = { module = "au.com.dius.pact.provider:junit5", version.ref = "pact" }
+archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }
+spring-cloud-contract = { id = "org.springframework.cloud.contract", version.ref = "spring-cloud-contract" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+sonarqube = { id = "org.sonarqube", version.ref = "sonarqube" }

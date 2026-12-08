@@ -1,0 +1,22 @@
+{
+  "name": "hexagonal-spring-skeleton",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jasrodis/hexagonal-spring-skeleton.git"
+  },
+  "author": "jasrodis",
+  "homepage": "https://github.com/jasrodis/hexagonal-spring-skeleton#readme",
+  "devDependencies": {
+    "@commitlint/cli": "^16.0.2",
+    "@commitlint/config-conventional": "^16.0.0",
+    "husky": "^7.0.4",
+    "likec4": "^1.61.1"
+  },
+  "scripts": {
+    "postinstall": "husky install",
+    "docs:architecture": "likec4 start docs/architecture",
+    "docs:architecture:validate": "likec4 validate docs/architecture",
+    "docs:architecture:build": "likec4 build docs/architecture -o build/architecture"
+  }
+}

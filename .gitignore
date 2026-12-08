@@ -1,0 +1,9 @@
+.idea
+.gradle
+build
+gradle-local.properties
+/.vscode/
+/bin/
+/tmp/
+node_modules/
+.env
