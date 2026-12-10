@@ -3,7 +3,7 @@ package io.github.jasrodis.blueprint.customer.cdc.spring.provider;
 import io.github.jasrodis.blueprint.customer.domain.TestCustomer;
 import io.github.jasrodis.blueprint.customer.api.TestWebUser;
 import io.github.jasrodis.blueprint.customer.domain.CustomerRepository;
-import io.github.jasrodis.blueprint.customer.api.CustomerController;
+import io.github.jasrodis.blueprint.customer.api.rest.CustomerController;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import org.junit.jupiter.api.BeforeEach;

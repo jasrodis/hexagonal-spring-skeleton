@@ -12,6 +12,8 @@ servers:
 tags:
   - name: customer
     description: Management of Customer entity store
+  - name: product
+    description: Product catalog. Commands change products, queries read them.
 paths:
   /customers:
     get:
@@ -230,8 +232,272 @@ paths:
       security:
         - bearerAuth: []
 
+  /products:
+    get:
+      tags:
+        - product
+      summary: Search products
+      description: Query side. Reads the read model, one page at a time.
+      operationId: searchProducts
+      parameters:
+        - name: q
+          in: query
+          description: text the product name contains, ignoring case
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ACTIVE, DISCONTINUED]
+        - name: minPrice
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NAME_ASC, PRICE_ASC, PRICE_DESC]
+        - name: page
+          in: query
+          description: page number, from 0
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+        - name: size
+          in: query
+          description: page size, at most 100
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        default:
+          description: Other problem
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemOutput'
+      security:
+        - bearerAuth: []
+
+    post:
+      tags:
+        - product
+      summary: Register a product
+      description: Command side. Requires the ADMIN role.
+      operationId: registerProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterProductInput'
+      responses:
+        '201':
+          description: product registered
+          headers:
+            Location:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        default:
+          description: Other problem
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemOutput'
+      security:
+        - bearerAuth: []
+
+  /products/{id}:
+    get:
+      tags:
+        - product
+      summary: Get a product
+      description: Query side.
+      operationId: getProduct
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductOutput'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        default:
+          description: Other problem
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemOutput'
+      security:
+        - bearerAuth: []
+
+  /products/{id}/price:
+    put:
+      tags:
+        - product
+      summary: Change the price of a product
+      description: Command side. Requires the ADMIN role. The currency cannot change.
+      operationId: changeProductPrice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePriceInput'
+      responses:
+        '204':
+          description: price changed
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        default:
+          description: Other problem
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemOutput'
+      security:
+        - bearerAuth: []
+
+  /products/{id}/discontinue:
+    post:
+      tags:
+        - product
+      summary: Discontinue a product
+      description: Command side. Requires the ADMIN role. A discontinued product no longer changes.
+      operationId: discontinueProduct
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: product discontinued
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        default:
+          description: Other problem
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemOutput'
+      security:
+        - bearerAuth: []
+
 components:
   schemas:
+    RegisterProductInput:
+      type: object
+      properties:
+        sku:
+          type: string
+          example: BOOK-0001
+        name:
+          type: string
+          example: Domain-Driven Design
+        price:
+          type: number
+          example: 59.90
+        currency:
+          type: string
+          example: EUR
+      required:
+        - sku
+        - name
+        - price
+        - currency
+
+    ChangePriceInput:
+      type: object
+      properties:
+        price:
+          type: number
+          example: 49.90
+        currency:
+          type: string
+          example: EUR
+      required:
+        - price
+        - currency
+
+    ProductOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sku:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, DISCONTINUED]
+
+    ProductPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductOutput'
+        page:
+          type: integer
+        size:
+          type: integer
+        total:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
     SearchOutput:
       type: object
       properties:

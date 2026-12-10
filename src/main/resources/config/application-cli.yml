@@ -1,0 +1,12 @@
+# Command-line flavor: no web server, no banner, quiet logs.
+spring:
+  main:
+    web-application-type: none
+    banner-mode: "off"
+  threads:
+    virtual:
+      enabled: false
+
+logging:
+  level:
+    root: WARN

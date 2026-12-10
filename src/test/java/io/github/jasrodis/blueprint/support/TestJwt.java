@@ -6,7 +6,7 @@ import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import io.github.jasrodis.blueprint.infrastructure.WebSecurityConfiguration;
+import io.github.jasrodis.blueprint.config.web.WebSecurityConfiguration;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

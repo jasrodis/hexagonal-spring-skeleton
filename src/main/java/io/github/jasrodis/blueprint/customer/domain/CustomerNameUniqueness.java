@@ -1,15 +1,14 @@
 package io.github.jasrodis.blueprint.customer.domain;
 
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 
 /** Domain service: two customers cannot have the same name. */
+@RequiredArgsConstructor
 public class CustomerNameUniqueness {
 
+    @NonNull
     private final CustomerRepository repository;
-
-    public CustomerNameUniqueness(CustomerRepository repository) {
-        this.repository = Objects.requireNonNull(repository);
-    }
 
     /**
      * @param name the name to check

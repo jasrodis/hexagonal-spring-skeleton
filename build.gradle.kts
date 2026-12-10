@@ -31,10 +31,12 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-liquibase")
+    implementation("org.springframework.boot:spring-boot-starter-jooq")
     implementation("org.springframework.boot:spring-boot-starter-opentelemetry")
     implementation(libs.openapi.validator.webmvc)
     // the OpenAPI validator still reads the contract with Jackson 2
     runtimeOnly("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
+    implementation(libs.picocli)
     runtimeOnly(libs.swagger.ui)
     runtimeOnly("org.webjars:webjars-locator-lite")
 
@@ -45,6 +47,8 @@ dependencies {
     // testing
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-jooq-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-jdbc-test")
     testImplementation("org.springframework.boot:spring-boot-starter-security-test")
     testImplementation("org.springframework.boot:spring-boot-restclient")
     testImplementation("org.junit.platform:junit-platform-suite")

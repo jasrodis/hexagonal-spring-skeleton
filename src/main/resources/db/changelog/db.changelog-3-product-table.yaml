@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: 3.1
+      author: jasrodis
+      comment: Products of the catalog. Written through the aggregate, read through the read model.
+      changes:
+        - createTable:
+            tableName: product
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: sku
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price_amount
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price_currency
+                  type: varchar(3)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: product
+            columnNames: sku
+            constraintName: uq_product_sku
+        - createIndex:
+            tableName: product
+            indexName: idx_product_status
+            columns:
+              - column:
+                  name: status

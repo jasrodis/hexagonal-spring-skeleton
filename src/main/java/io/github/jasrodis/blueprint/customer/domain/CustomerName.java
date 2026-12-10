@@ -1,16 +1,25 @@
 package io.github.jasrodis.blueprint.customer.domain;
 
-/** The full name of a {@link Customer}. Immutable and always valid. */
-public record CustomerName(String firstName, String lastName) {
+import lombok.Value;
+import lombok.experimental.Accessors;
 
-    public CustomerName {
-        requireText(firstName, "first name");
-        requireText(lastName, "last name");
+/** The full name of a {@link Customer}. Immutable and always valid. */
+@Value
+@Accessors(fluent = true)
+public class CustomerName {
+
+    String firstName;
+    String lastName;
+
+    public CustomerName(String firstName, String lastName) {
+        this.firstName = requireText(firstName, "first name");
+        this.lastName = requireText(lastName, "last name");
     }
 
-    private static void requireText(String value, String field) {
+    private static String requireText(String value, String field) {
         if (value == null || value.isBlank()) {
             throw new InvalidCustomerNameException(field + " must not be blank");
         }
+        return value;
     }
 }

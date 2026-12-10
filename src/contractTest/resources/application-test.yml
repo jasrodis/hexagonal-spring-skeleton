@@ -1,0 +1,3 @@
+# Contract tests mock the repository port, so no persistence adapter is configured.
+app:
+  persistence: none

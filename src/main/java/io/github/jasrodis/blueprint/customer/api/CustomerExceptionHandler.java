@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.net.URI;
 
-/** Maps customer domain exceptions to RFC 9457 problem details. */
-@RestControllerAdvice(assignableTypes = CustomerController.class)
+/** Maps customer domain exceptions to RFC 9457 problem details, for every API flavor of the feature. */
+@RestControllerAdvice(basePackageClasses = CustomerExceptionHandler.class)
 public class CustomerExceptionHandler {
 
     @ExceptionHandler

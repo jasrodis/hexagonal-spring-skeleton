@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/db.changelog-1-added-customer-table.yaml
   - include:
       file: db/changelog/db.changelog-2-unique-customer-name.yaml
+  - include:
+      file: db/changelog/db.changelog-3-product-table.yaml

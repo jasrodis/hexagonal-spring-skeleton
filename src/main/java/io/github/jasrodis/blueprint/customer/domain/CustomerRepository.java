@@ -1,6 +1,6 @@
 package io.github.jasrodis.blueprint.customer.domain;
 
-import io.github.jasrodis.blueprint.common.util.search.FindCriteria;
+import io.github.jasrodis.blueprint.common.search.FindCriteria;
 
 import java.util.List;
 import java.util.Optional;

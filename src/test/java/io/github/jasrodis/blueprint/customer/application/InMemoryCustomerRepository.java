@@ -1,6 +1,6 @@
 package io.github.jasrodis.blueprint.customer.application;
 
-import io.github.jasrodis.blueprint.common.util.search.FindCriteria;
+import io.github.jasrodis.blueprint.common.search.FindCriteria;
 import io.github.jasrodis.blueprint.customer.domain.Customer;
 import io.github.jasrodis.blueprint.customer.domain.CustomerId;
 import io.github.jasrodis.blueprint.customer.domain.CustomerName;
@@ -12,9 +12,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /** Test double for the repository port: lets use cases be tested without a database. */
-class InMemoryCustomerRepository implements CustomerRepository {
+public class InMemoryCustomerRepository implements CustomerRepository {
 
-    final Map<CustomerId, Customer> store = new LinkedHashMap<>();
+    public final Map<CustomerId, Customer> store = new LinkedHashMap<>();
 
     @Override
     public Optional<Customer> findById(CustomerId id) {

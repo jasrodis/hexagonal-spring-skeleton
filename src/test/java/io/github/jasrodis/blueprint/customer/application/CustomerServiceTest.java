@@ -1,6 +1,6 @@
 package io.github.jasrodis.blueprint.customer.application;
 
-import io.github.jasrodis.blueprint.common.util.search.FindCriteria;
+import io.github.jasrodis.blueprint.common.search.FindCriteria;
 import io.github.jasrodis.blueprint.customer.domain.CustomerAlreadyExistException;
 import io.github.jasrodis.blueprint.customer.domain.CustomerId;
 import io.github.jasrodis.blueprint.customer.domain.CustomerName;

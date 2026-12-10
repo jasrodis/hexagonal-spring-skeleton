@@ -7,7 +7,7 @@ import au.com.dius.pact.consumer.junit5.PactTestFor;
 import au.com.dius.pact.core.model.V4Pact;
 import au.com.dius.pact.core.model.annotations.Pact;
 import au.com.dius.pact.core.model.annotations.PactDirectory;
-import io.github.jasrodis.blueprint.customer.api.CustomerResponse;
+import io.github.jasrodis.blueprint.customer.api.rest.CustomerResponse;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,7 +16,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import static au.com.dius.pact.consumer.dsl.LambdaDsl.newJsonBody;
-import static io.github.jasrodis.blueprint.customer.api.TestCustomerResponse.TEST_CUSTOMER_RESPONSE;
+import static io.github.jasrodis.blueprint.customer.api.rest.TestCustomerResponse.TEST_CUSTOMER_RESPONSE;
 import static io.github.jasrodis.blueprint.customer.domain.TestCustomer.TEST_CUSTOMER_ID;
 import static io.github.jasrodis.blueprint.customer.api.TestWebUser.TEST_USER_TOKEN;
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -2,15 +2,22 @@ specification {
   element person
   element system
   element container
-  element component
   element layer
+  element component
   tag port
   tag adapter
+  tag flavor
 }
 
 model {
-  user = person 'API Consumer' {
-    description 'A client application or a person calling the REST API with a JWT bearer token'
+  consumer = person 'API Consumer' {
+    description 'A client application calling the public REST API with a JWT bearer token'
+  }
+  frontend = person 'Front End' {
+    description 'A web or mobile UI that talks to its own backend for screens'
+  }
+  operator = person 'Operator' {
+    description 'Runs commands on the host'
   }
 
   idp = system 'Identity Provider' {
@@ -33,31 +40,39 @@ model {
       technology 'Java 21, Spring Boot'
 
       api = layer 'api' {
-        description 'Driving adapters: REST controller, request/response objects, API mapper, error mapping'
-        controller = component 'CustomerController' {
+        description 'Driving adapters, one flavor per subpackage. All call the same input port'
+        rest = component 'api.rest' {
           #adapter
-          description 'Exposes /customers'
+          #flavor
+          description 'Public, resource-oriented REST API validated against openapi.yaml'
         }
-        apiMapper = component 'CustomerApiMapper' {
-          description 'API representation <-> domain'
+        bff = component 'api.bff' {
+          #adapter
+          #flavor
+          description 'Screen-shaped endpoints and view models for a front end'
+        }
+        cli = component 'api.cli' {
+          #adapter
+          #flavor
+          description 'picocli command line, runs as a trusted local operator'
         }
       }
 
       application = layer 'application' {
-        description 'Use cases. Works with domain types only'
+        description 'Use cases. Plain Java, no framework'
         useCases = component 'CustomerUseCases' {
           #port
           description 'Input port'
         }
         customerService = component 'CustomerService' {
-          description 'Implements the use cases. Plain Java, no framework'
+          description 'Implements the use cases'
         }
       }
 
       domain = layer 'domain' {
-        description 'Entities, value objects, exceptions, and ports'
+        description 'The model and its rules. Plain Java, no framework'
         customer = component 'Customer' {
-          description 'Entity, id, and state'
+          description 'Aggregate root with CustomerId and CustomerName value objects'
         }
         uniqueness = component 'CustomerNameUniqueness' {
           description 'Domain service: customer names are unique'
@@ -69,40 +84,113 @@ model {
       }
 
       infrastructure = layer 'infrastructure' {
-        description 'Driven adapters and Spring configuration'
-        repositoryAdapter = component 'CustomerRepositoryJpaAdapter' {
-          #adapter
-          description 'Implements the repository port with Spring Data JPA'
-        }
-        guard = component 'GuardedCustomerUseCases' {
+        description 'Driven adapters and decorators'
+        guard = component 'ManagedCustomerUseCases' {
           description 'Decorator: adds transactions and role checks'
         }
-        persistenceMapper = component 'CustomerPersistenceMapper' {
-          description 'JPA entity <-> domain'
+        hibernate = component 'persistence.hibernate' {
+          #adapter
+          #flavor
+          description 'JPA and Spring Data'
+        }
+        jooq = component 'persistence.jooq' {
+          #adapter
+          #flavor
+          description 'jOOQ dynamic DSL, no code generation'
+        }
+        jdbc = component 'persistence.jdbc' {
+          #adapter
+          #flavor
+          description 'Plain SQL with JdbcClient'
+        }
+      }
+
+      productCqrs = layer 'product (CQRS)' {
+        description 'Second sample feature: commands change the aggregate, queries read a read model'
+        commandApi = component 'ProductCommandController' {
+          #adapter
+          description 'POST and PUT. Needs the ADMIN role'
+        }
+        queryApi = component 'ProductQueryController' {
+          #adapter
+          description 'GET. Needs the USER role'
+        }
+        commands = component 'ProductCommands' {
+          #port
+          description 'Command side input port'
+        }
+        queries = component 'ProductQueries' {
+          #port
+          description 'Query side input port'
+        }
+        aggregate = component 'Product' {
+          description 'Aggregate root: price, status, and rules'
+        }
+        repository = component 'ProductRepository' {
+          #port
+          description 'Write side output port: whole aggregates'
+        }
+        readModel = component 'ProductReadModel' {
+          #port
+          description 'Read side output port: display-ready views'
+        }
+        writeAdapter = component 'persistence.hibernate' {
+          #adapter
+          description 'Writes the aggregate with Hibernate, optimistic locking'
+        }
+        readAdapter = component 'persistence.jooq' {
+          #adapter
+          description 'Reads the read model with jOOQ, filters and paging'
+        }
+      }
+
+      config = layer 'config' {
+        description 'Composition root. Declares every bean with @Bean and @Import, no scanning'
+        wiring = component 'CustomerConfiguration' {
+          description 'Selects the flavors, for example app.persistence=jooq'
         }
       }
     }
   }
 
-  user -> skeleton.service.api.controller 'calls with JWT over HTTPS'
-  user -> idp 'obtains a token from'
+  consumer -> skeleton.service.api.rest 'calls over HTTPS with a JWT'
+  frontend -> skeleton.service.api.bff 'loads screens from'
+  operator -> skeleton.service.api.cli 'runs commands with'
+  consumer -> idp 'obtains a token from'
   skeleton.service -> idp 'validates tokens issued by'
-  skeleton.service.api.controller -> skeleton.service.api.apiMapper 'converts with'
-  skeleton.service.api.controller -> skeleton.service.application.useCases 'invokes'
+
+  skeleton.service.api.rest -> skeleton.service.application.useCases 'invokes'
+  skeleton.service.api.bff -> skeleton.service.application.useCases 'invokes'
+  skeleton.service.api.cli -> skeleton.service.application.useCases 'invokes'
   skeleton.service.infrastructure.guard -> skeleton.service.application.useCases 'implements and decorates'
   skeleton.service.infrastructure.guard -> skeleton.service.application.customerService 'delegates to'
-  skeleton.service.application.customerService -> skeleton.service.domain.uniqueness 'checks names with'
   skeleton.service.application.customerService -> skeleton.service.domain.customer 'manipulates'
+  skeleton.service.application.customerService -> skeleton.service.domain.uniqueness 'checks names with'
   skeleton.service.application.customerService -> skeleton.service.domain.repositoryPort 'stores customers through'
-  skeleton.service.infrastructure.repositoryAdapter -> skeleton.service.domain.repositoryPort 'implements'
-  skeleton.service.infrastructure.repositoryAdapter -> skeleton.service.infrastructure.persistenceMapper 'converts with'
-  skeleton.service.infrastructure.repositoryAdapter -> skeleton.database 'reads and writes'
+  skeleton.service.infrastructure.hibernate -> skeleton.service.domain.repositoryPort 'implements'
+  skeleton.service.infrastructure.jooq -> skeleton.service.domain.repositoryPort 'implements'
+  skeleton.service.infrastructure.jdbc -> skeleton.service.domain.repositoryPort 'implements'
+  skeleton.service.infrastructure.hibernate -> skeleton.database 'reads and writes'
+  skeleton.service.infrastructure.jooq -> skeleton.database 'reads and writes'
+  skeleton.service.infrastructure.jdbc -> skeleton.database 'reads and writes'
+  skeleton.service.config.wiring -> skeleton.service.infrastructure.guard 'creates'
+  consumer -> skeleton.service.productCqrs.commandApi 'registers, reprices, discontinues'
+  consumer -> skeleton.service.productCqrs.queryApi 'searches and reads'
+  skeleton.service.productCqrs.commandApi -> skeleton.service.productCqrs.commands 'invokes'
+  skeleton.service.productCqrs.queryApi -> skeleton.service.productCqrs.queries 'invokes'
+  skeleton.service.productCqrs.commands -> skeleton.service.productCqrs.aggregate 'loads, changes, saves'
+  skeleton.service.productCqrs.commands -> skeleton.service.productCqrs.repository 'through'
+  skeleton.service.productCqrs.queries -> skeleton.service.productCqrs.readModel 'reads through'
+  skeleton.service.productCqrs.writeAdapter -> skeleton.service.productCqrs.repository 'implements'
+  skeleton.service.productCqrs.readAdapter -> skeleton.service.productCqrs.readModel 'implements'
+  skeleton.service.productCqrs.writeAdapter -> skeleton.database 'writes'
+  skeleton.service.productCqrs.readAdapter -> skeleton.database 'reads'
 }
 
 views {
   view index {
     title 'System context'
-    include user, idp, skeleton
+    include consumer, frontend, operator, idp, skeleton
   }
 
   view containers of skeleton {
@@ -112,6 +200,12 @@ views {
 
   view hexagon of skeleton.service {
     title 'The hexagon: dependencies point inward'
-    include skeleton.service.api.*, skeleton.service.application.*, skeleton.service.domain.*, skeleton.service.infrastructure.*, skeleton.database, user
+    include skeleton.service.api.*, skeleton.service.application.*, skeleton.service.domain.*, skeleton.service.infrastructure.*, skeleton.service.config.*, skeleton.database
+  }
+
+  view cqrs of skeleton.service.productCqrs {
+    title 'CQRS: product commands and queries'
+    include *
+    include consumer, skeleton.database
   }
 }

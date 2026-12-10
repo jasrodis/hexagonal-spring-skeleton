@@ -1,14 +1,18 @@
 package io.github.jasrodis.blueprint.customer.domain;
 
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.Value;
+import lombok.experimental.Accessors;
+
 import java.util.UUID;
 
 /** Identity of a {@link Customer}. */
-public record CustomerId(UUID value) {
+@Value
+@Accessors(fluent = true)
+public class CustomerId {
 
-    public CustomerId {
-        Objects.requireNonNull(value, "customer id is required");
-    }
+    @NonNull
+    UUID value;
 
     public static CustomerId parse(String id) {
         return new CustomerId(UUID.fromString(id));

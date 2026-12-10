@@ -1,20 +1,30 @@
 package io.github.jasrodis.blueprint.customer.domain;
 
-import java.util.Objects;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.ToString;
+import lombok.experimental.Accessors;
 
 /**
  * Aggregate root. A customer is identified by its {@link CustomerId} and always has a valid {@link CustomerName}.
- * State changes go through the methods of this class so that the invariants hold.
+ * State changes go through the methods of this class so that the invariants hold: it has no setters and no builder.
  */
+@Getter
+@Accessors(fluent = true)
+@ToString
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Customer {
 
+    @EqualsAndHashCode.Include
+    @NonNull
     private final CustomerId id;
-    private CustomerName name;
 
-    private Customer(CustomerId id, CustomerName name) {
-        this.id = Objects.requireNonNull(id, "customer id is required");
-        this.name = Objects.requireNonNull(name, "customer name is required");
-    }
+    @NonNull
+    private CustomerName name;
 
     /** Creates a new customer. */
     public static Customer register(CustomerId id, CustomerName name) {
@@ -26,30 +36,7 @@ public class Customer {
         return new Customer(id, name);
     }
 
-    public void rename(CustomerName newName) {
-        this.name = Objects.requireNonNull(newName, "customer name is required");
-    }
-
-    public CustomerId id() {
-        return id;
-    }
-
-    public CustomerName name() {
-        return name;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        return this == other || other instanceof Customer customer && id.equals(customer.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return id.hashCode();
-    }
-
-    @Override
-    public String toString() {
-        return "Customer[" + id + ", " + name + "]";
+    public void rename(@NonNull CustomerName newName) {
+        this.name = newName;
     }
 }

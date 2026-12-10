@@ -8,6 +8,21 @@ spring:
   threads:
     virtual:
       enabled: true
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      # Liquibase owns the schema.
+      ddl-auto: none
+  data:
+    jpa:
+      repositories:
+        # Repositories are registered by the persistence configuration, never by auto-configuration.
+        enabled: false
+
+# Selects how customers are stored: hibernate (default), jooq, or jdbc.
+app:
+  persistence: hibernate
   # Production: set the issuer of your identity provider, for example
   # spring.security.oauth2.resourceserver.jwt.issuer-uri: https://idp.example.com/realms/main
 

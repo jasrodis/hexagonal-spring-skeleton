@@ -6,6 +6,7 @@ pact = "4.7.7"
 swagger-ui = "5.36.0"
 openapi-validator = "3.0.0"
 archunit = "1.5.1"
+picocli = "4.7.7"
 spotless = "8.12.0"
 sonarqube = "7.6.0.18749"
 
@@ -14,6 +15,7 @@ openapi-validator-webmvc = { module = "com.atlassian.oai:openapi-request-validat
 swagger-ui = { module = "org.webjars:swagger-ui", version.ref = "swagger-ui" }
 pact-consumer = { module = "au.com.dius.pact.consumer:junit5", version.ref = "pact" }
 pact-provider = { module = "au.com.dius.pact.provider:junit5", version.ref = "pact" }
+picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 
 [plugins]
